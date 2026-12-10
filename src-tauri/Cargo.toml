@@ -12,7 +12,9 @@ edition = "2024"
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
 name = "peeps_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# rlib only: "staticlib"/"cdylib" are for Tauri mobile, which we don't build, and cost ~2 GB of
+# .a/.so per debug build.
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -78,6 +80,9 @@ tauri-winrt-notification = "0.8"
 # even in debug builds, or calls and screen sharing stutter.
 [profile.dev]
 opt-level = 1
+# Line tables keep backtraces and gdb `bt` readable at a fraction of full debug info's size.
+debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 3
+debug = false

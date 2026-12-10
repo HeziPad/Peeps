@@ -327,7 +327,11 @@ part (name/text, cut with "…") may shrink; `fitWindow` in `+page.svelte` measu
   HeziBoop (`com.heziboop.app`) → HeziPeep on 2026-11-27, also without migration. (A portable mode
   existed briefly and was removed at the user's request — don't reintroduce it.)
 - Cargo profiles: dev builds use `opt-level = 1` for this crate and 3 for dependencies so media
-  runs in real time in debug; `panic = "abort"` was removed on purpose.
+  runs in real time in debug; `panic = "abort"` was removed on purpose. Dev debug info is
+  `line-tables-only` (deps none) and the lib is `rlib` only (staticlib/cdylib are for mobile):
+  `target/` had grown to 236 GB (2026-12-10). Cargo never deletes old hash dirs, so
+  `scripts/prune-target.mjs` runs as npm `postbuild` and deletes build/incremental dirs unused for
+  7 days, then least recently used ones while `target/` is over 40 GB.
 - Windows: static CRT via `src-tauri/.cargo/config.toml`; the NSIS installer is **per-machine**
   (admin) and adds firewall rules in `src-tauri/windows/hooks.nsh`, modelled on BeeBEEP's Inno Setup
   script at the user's request: delete all rules for the exe first (netsh adds duplicates), then
